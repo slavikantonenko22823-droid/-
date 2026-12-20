@@ -96,7 +96,7 @@ public class ContainerContract extends Container {
         return fixedId;
     }
 
-    public IItemHandler getInventory() {
+    public IItemHandler getDeliveryHandler() {
         return delivery;
     }
 

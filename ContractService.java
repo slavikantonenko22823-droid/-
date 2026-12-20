@@ -156,9 +156,9 @@ public final class ContractService {
                     return;
                 }
                 if (action == Action.DELIVER) {
-                    deliver(p, c, cc.getInventory(), cc.firstDeliverySlot(), cc.lastDeliverySlot());
+                    deliver(p, c, cc.getDeliveryHandler(), cc.firstDeliverySlot(), cc.lastDeliverySlot());
                 } else {
-                    deposit(p, c, cc.getInventory(), cc.firstDeliverySlot(), cc.lastDeliverySlot());
+                    deposit(p, c, cc.getDeliveryHandler(), cc.firstDeliverySlot(), cc.lastDeliverySlot());
                 }
                 cc.detectAndSendChanges();
                 break;

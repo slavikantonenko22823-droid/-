@@ -7,7 +7,7 @@ import net.minecraft.item.ItemStack;
 public final class ModTab {
     public static final CreativeTabs TAB = new CreativeTabs(Reference.MODID) {
         @Override
-        public ItemStack getTabIconItem() {
+        public ItemStack createIcon() {
             return new ItemStack(ModItems.CONTRACT);
         }
     };

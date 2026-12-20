@@ -24,7 +24,7 @@ public class BlockContractDesk extends Block implements ITileEntityProvider {
     public BlockContractDesk() {
         super(Material.WOOD);
         setRegistryName(Reference.MODID, "contract_desk");
-        setUnlocalizedName(Reference.MODID + ".contract_desk");
+        setTranslationKey(Reference.MODID + ".contract_desk");
         setCreativeTab(ModTab.TAB);
         setHardness(2.5F);
         setResistance(10F);

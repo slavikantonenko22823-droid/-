@@ -39,7 +39,7 @@ public class ItemContract extends Item {
 
     public ItemContract() {
         setRegistryName(Reference.MODID, "contract");
-        setUnlocalizedName("contract");
+        setTranslationKey("contract");
         setCreativeTab(ModTab.TAB);
         setMaxStackSize(1);
     }
