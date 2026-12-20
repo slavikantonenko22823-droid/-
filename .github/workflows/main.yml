@@ -124,6 +124,26 @@ jobs:
           chmod +x proj/gradlew
           echo "ROOT=proj" >> "$GITHUB_ENV"
 
+      - name: Pick a Forge version that is actually published
+        shell: bash
+        run: |
+          cd "$ROOT"
+          BASE=https://maven.minecraftforge.net/net/minecraftforge/forge
+          chosen=""
+          for b in 2860 2859 2858 2857 2856 2855 2854 2853 2852 2851 2850 2849 2848 2847 2846 2845 2844 2843 2842 2841 2840; do
+            v="1.12.2-14.23.5.$b"
+            code="$(curl -s -L -o /dev/null -r 0-0 -w '%{http_code}' "$BASE/$v/forge-$v-userdev.jar" || true)"
+            echo "$v userdev.jar: HTTP $code"
+            if [ "$code" = "200" ] || [ "$code" = "206" ]; then chosen="$v"; break; fi
+          done
+          if [ -z "$chosen" ]; then
+            echo "::error::На maven.minecraftforge.net не найден userdev.jar ни для одной версии 1.12.2-14.23.5.x (см. коды выше)."
+            exit 1
+          fi
+          sed -i -E "s/version = \"1\.12\.2-14\.23\.5\.[0-9]+\"/version = \"$chosen\"/" build.gradle
+          echo "Using Forge $chosen"
+          grep -n 'version = "1.12.2' build.gradle
+
       - name: Cache Gradle and ForgeGradle
         uses: actions/cache@v4
         with:
