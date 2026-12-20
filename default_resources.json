@@ -1,0 +1,115 @@
+{
+  "_comment": [
+    "Resource Contracts - resources.json",
+    "type: block | barrel | item",
+    "A stack/block matches when registryName OR oreDict matches (at least one of them is required).",
+    "meta: optional metadata filter for registryName (-1 = any).",
+    "nbtMatch: optional list of {path, value, op}. op = eq (default) | ne | gt | gte | lt | lte | exists | absent. path is a dotted NBT path, lists via name[0]. An object {\"a.b\": \"x\"} is accepted too (all eq).",
+    "Barrel fields: requireFull (only full barrels count), countMode (items = number of barrels, units = fluid/gas units inside),",
+    "  amountTag / fluidTag / capacityTag = NBT paths, capacity = fixed capacity of a full barrel, fluidName = expected fluid.",
+    "  If amountTag/capacity are omitted the Forge fluid item capability (IFluidHandlerItem) is used when present.",
+    "displayName: a lang key or plain text. icon: item registry name, optionally with @meta (e.g. minecraft:dye@4).",
+    "IMPORTANT: 'modid:...' registry names below are PLACEHOLDERS - replace them with the real ids of the mod that adds tusgen / barrels.",
+    "Reload without restart: /contracts reload"
+  ],
+  "resources": [
+    {
+      "key": "iron",
+      "type": "block",
+      "oreDict": "oreIron",
+      "registryName": "minecraft:iron_ore",
+      "displayName": "resource.resourcecontracts.iron",
+      "icon": "minecraft:iron_ore"
+    },
+    {
+      "key": "gold",
+      "type": "block",
+      "oreDict": "oreGold",
+      "registryName": "minecraft:gold_ore",
+      "displayName": "resource.resourcecontracts.gold",
+      "icon": "minecraft:gold_ore"
+    },
+    {
+      "key": "nickel",
+      "type": "block",
+      "oreDict": "oreNickel",
+      "displayName": "resource.resourcecontracts.nickel",
+      "icon": "minecraft:iron_ore"
+    },
+    {
+      "key": "uranium",
+      "type": "block",
+      "oreDict": "oreUranium",
+      "displayName": "resource.resourcecontracts.uranium",
+      "icon": "minecraft:emerald_ore"
+    },
+    {
+      "key": "tusgen",
+      "type": "block",
+      "oreDict": "oreTusgen",
+      "registryName": "modid:tusgen_ore",
+      "displayName": "resource.resourcecontracts.tusgen",
+      "icon": "minecraft:lapis_ore"
+    },
+    {
+      "key": "oil_barrel",
+      "type": "barrel",
+      "registryName": "modid:oil_barrel",
+      "displayName": "resource.resourcecontracts.oil_barrel",
+      "icon": "minecraft:bucket",
+      "nbtMatch": [
+        { "path": "Fluid.FluidName", "value": "oil", "op": "eq" }
+      ],
+      "requireFull": true,
+      "countMode": "items",
+      "amountTag": "Fluid.Amount",
+      "fluidTag": "Fluid.FluidName",
+      "capacity": 16000
+    },
+    {
+      "key": "gas_barrel",
+      "type": "barrel",
+      "registryName": "modid:gas_barrel",
+      "displayName": "resource.resourcecontracts.gas_barrel",
+      "icon": "minecraft:bucket",
+      "nbtMatch": [
+        { "path": "Fluid.FluidName", "value": "natural_gas", "op": "eq" }
+      ],
+      "requireFull": false,
+      "countMode": "units",
+      "amountTag": "Fluid.Amount",
+      "fluidTag": "Fluid.FluidName",
+      "capacity": 16000
+    },
+    {
+      "key": "iron_ingot",
+      "type": "item",
+      "oreDict": "ingotIron",
+      "registryName": "minecraft:iron_ingot",
+      "displayName": "resource.resourcecontracts.iron_ingot",
+      "icon": "minecraft:iron_ingot"
+    },
+    {
+      "key": "gold_ingot",
+      "type": "item",
+      "oreDict": "ingotGold",
+      "registryName": "minecraft:gold_ingot",
+      "displayName": "resource.resourcecontracts.gold_ingot",
+      "icon": "minecraft:gold_ingot"
+    },
+    {
+      "key": "nickel_ingot",
+      "type": "item",
+      "oreDict": "ingotNickel",
+      "displayName": "resource.resourcecontracts.nickel_ingot",
+      "icon": "minecraft:iron_ingot"
+    },
+    {
+      "key": "uranium_ingot",
+      "type": "item",
+      "oreDict": "ingotUranium",
+      "displayName": "resource.resourcecontracts.uranium_ingot",
+      "icon": "minecraft:emerald"
+    }
+  ]
+}

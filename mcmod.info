@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "resourcecontracts",
+    "name": "Resource Contracts",
+    "description": "Two-party resource extraction contracts with server-side validation, configurable resources (ores, barrels, items) and a contract terminal block.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": [],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]

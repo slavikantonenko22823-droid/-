@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Resource Contracts resources",
+    "pack_format": 3,
+    "_comment": "A pack.mcmeta file is required for the mod resources to load"
+  }
+}

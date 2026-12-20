@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "WIW",
+    "WWW"
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "W": { "type": "forge:ore_dict", "ore": "plankWood" },
+    "I": { "type": "forge:ore_dict", "ore": "ingotIron" }
+  },
+  "result": { "item": "resourcecontracts:contract_desk" }
+}
