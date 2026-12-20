@@ -1,9 +1,12 @@
 name: Build mod
 
-# Сборка Forge 1.12.2 мода Resource Contracts.
-# Репозиторий без папок: в корне лежит только zip с исходниками (resourcecontracts-1.12.2-src.zip),
-# этот workflow сам его распаковывает. Если вместо zip в корне лежит обычный проект с build.gradle,
-# он тоже будет собран как есть.
+# Сборка Forge 1.12.2 мода Resource Contracts из ПЛОСКОГО репозитория (все файлы в корне, без папок).
+# Шаг "Restore project layout" сам раскладывает файлы по нужным папкам:
+#   *.java        -> по строке `package` в файле
+#   *.json        -> по содержимому (blockstate, модели, рецепты, default_resources), имена файлов не важны,
+#                    поэтому браузерные дубликаты вида "contract_desk (1).json" не мешают
+#   *.png, *.lang, mcmod.info, pack.mcmeta, gradle-wrapper.* -> в свои папки
+# Если в репозитории уже есть нормальная структура (src/main/java), она используется как есть.
 
 on:
   push:
@@ -29,29 +32,97 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Unpack sources
+      - name: Restore project layout
         shell: bash
         run: |
           set -e
-          ROOT=.
-          zip_file="$(ls -1 *.zip 2>/dev/null | head -n 1 || true)"
-          if [ -n "$zip_file" ]; then
-            echo "Unpacking $zip_file"
-            mkdir -p work
-            unzip -q -o "$zip_file" -d work
-            gradle_file="$(find work -maxdepth 3 -name build.gradle | head -n 1)"
-            if [ -z "$gradle_file" ]; then
-              echo "::error::build.gradle was not found inside $zip_file"
-              exit 1
-            fi
-            ROOT="$(dirname "$gradle_file")"
-          elif [ ! -f build.gradle ]; then
-            echo "::error::Put resourcecontracts-1.12.2-src.zip into the repository root (or a project with build.gradle)."
-            exit 1
+          if [ -d src/main/java ]; then
+            echo "Project already has a folder structure, building as is."
+            echo "ROOT=." >> "$GITHUB_ENV"
+            chmod +x gradlew
+            exit 0
           fi
-          echo "Project root: $ROOT"
-          echo "ROOT=$ROOT" >> "$GITHUB_ENV"
-          chmod +x "$ROOT/gradlew"
+          python3 - <<'PY'
+          import json, os, re, shutil, sys
+
+          OUT = "proj"
+          RES = OUT + "/src/main/resources"
+          ASSET = RES + "/assets/resourcecontracts"
+          produced = set()
+
+          def put(src, dst):
+              os.makedirs(os.path.dirname(dst), exist_ok=True)
+              shutil.copy2(src, dst)
+              produced.add(dst)
+              print("  %-40s -> %s" % (src, dst))
+
+          for f in sorted(os.listdir(".")):
+              if not os.path.isfile(f):
+                  continue
+              if f.endswith(".java"):
+                  text = open(f, encoding="utf-8").read()
+                  m = re.search(r"^\s*package\s+([\w.]+)\s*;", text, re.M)
+                  if not m:
+                      sys.exit("::error::no package line in " + f)
+                  put(f, OUT + "/src/main/java/" + m.group(1).replace(".", "/") + "/" + f)
+              elif f in ("build.gradle", "settings.gradle", "gradle.properties", "gradlew", "gradlew.bat"):
+                  put(f, OUT + "/" + f)
+              elif f in ("gradle-wrapper.jar", "gradle-wrapper.properties"):
+                  put(f, OUT + "/gradle/wrapper/" + f)
+              elif f in ("mcmod.info", "pack.mcmeta"):
+                  put(f, RES + "/" + f)
+              elif f.endswith(".lang"):
+                  put(f, ASSET + "/lang/" + f)
+              elif f.endswith(".png"):
+                  if f.startswith("contract_desk"):
+                      put(f, ASSET + "/textures/blocks/contract_desk.png")
+                  elif f.startswith("contract"):
+                      put(f, ASSET + "/textures/items/contract.png")
+              elif f.endswith(".json"):
+                  try:
+                      d = json.load(open(f, encoding="utf-8"))
+                  except Exception as e:
+                      sys.exit("::error::bad json %s: %s" % (f, e))
+                  parent = d.get("parent") if isinstance(d, dict) else None
+                  rtype = d.get("type") if isinstance(d, dict) else None
+                  if "variants" in d:
+                      put(f, ASSET + "/blockstates/contract_desk.json")
+                  elif "resources" in d:
+                      put(f, ASSET + "/default_resources.json")
+                  elif rtype == "minecraft:crafting_shapeless":
+                      put(f, ASSET + "/recipes/contract.json")
+                  elif rtype == "minecraft:crafting_shaped":
+                      put(f, ASSET + "/recipes/contract_desk.json")
+                  elif parent == "item/generated":
+                      put(f, ASSET + "/models/item/contract.json")
+                  elif parent == "block/cube_all":
+                      put(f, ASSET + "/models/block/contract_desk.json")
+                  elif parent == "resourcecontracts:block/contract_desk":
+                      put(f, ASSET + "/models/item/contract_desk.json")
+                  else:
+                      print("  (ignored json: %s)" % f)
+
+          required = [
+              OUT + "/build.gradle", OUT + "/settings.gradle", OUT + "/gradlew",
+              OUT + "/gradle/wrapper/gradle-wrapper.jar", OUT + "/gradle/wrapper/gradle-wrapper.properties",
+              RES + "/mcmod.info", RES + "/pack.mcmeta",
+              ASSET + "/default_resources.json",
+              ASSET + "/blockstates/contract_desk.json",
+              ASSET + "/models/item/contract.json", ASSET + "/models/item/contract_desk.json",
+              ASSET + "/models/block/contract_desk.json",
+              ASSET + "/recipes/contract.json", ASSET + "/recipes/contract_desk.json",
+              ASSET + "/textures/items/contract.png", ASSET + "/textures/blocks/contract_desk.png",
+              ASSET + "/lang/en_us.lang", ASSET + "/lang/ru_ru.lang",
+              OUT + "/src/main/java/com/resourcecontracts/ResourceContracts.java",
+          ]
+          missing = [p for p in required if p not in produced]
+          if missing:
+              print("::error::missing files in the repository root: " + ", ".join(os.path.basename(p) for p in missing))
+              sys.exit(1)
+          print("Java files: %d" % sum(1 for p in produced if p.endswith(".java")))
+          PY
+          chmod +x proj/gradlew
+          echo "ROOT=proj" >> "$GITHUB_ENV"
 
       - name: Cache Gradle and ForgeGradle
         uses: actions/cache@v4
@@ -59,7 +130,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('*.zip', 'build.gradle') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('build.gradle') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
